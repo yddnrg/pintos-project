@@ -138,4 +138,7 @@ void thread_set_nice (int);
 int thread_get_recent_cpu (void);
 int thread_get_load_avg (void);
 
+/* Function defined by rym */
+bool priority_cmp(struct list_elem* a, struct list_elem* b, void* AUX);
+
 #endif /* threads/thread.h */

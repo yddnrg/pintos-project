@@ -337,9 +337,7 @@ thread_set_priority (int new_priority)
 {
   thread_current ()->priority = new_priority;
   /* change by rym */
-  struct thread *cur = thread_current ();
-  thread_block();
-  thread_unblock(cur);
+  thread_yield();
 }
 
 /* Returns the current thread's priority. */

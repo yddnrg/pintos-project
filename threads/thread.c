@@ -201,6 +201,9 @@ thread_create (const char *name, int priority,
   /* Add to run queue. */
   thread_unblock (t);
 
+  /* ??maybe bug */
+  thread_yield();//change by rym
+
   return tid;
 }
 

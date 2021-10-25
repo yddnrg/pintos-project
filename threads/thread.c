@@ -237,7 +237,7 @@ thread_unblock (struct thread *t)
 
   old_level = intr_disable ();
   ASSERT (t->status == THREAD_BLOCKED);
-  list_insert_ordered (&ready_list, &t->elem, (list_less_func *)&priority_cmp, NULL);
+  list_insert_ordered (&ready_list, &t->elem, (list_less_func *)&priority_cmp, NULL);//change by rym
   t->status = THREAD_READY;
   intr_set_level (old_level);
 }
@@ -308,7 +308,7 @@ thread_yield (void)
 
   old_level = intr_disable ();
   if (cur != idle_thread) 
-    list_insert_ordered (&ready_list, &cur->elem, (list_less_func *)&priority_cmp, NULL);
+    list_insert_ordered (&ready_list, &cur->elem, (list_less_func *)&priority_cmp, NULL);//change by rym
   cur->status = THREAD_READY;
   schedule ();
   intr_set_level (old_level);
@@ -336,6 +336,10 @@ void
 thread_set_priority (int new_priority) 
 {
   thread_current ()->priority = new_priority;
+  /* change by rym */
+  struct thread *cur = thread_current ();
+  thread_block();
+  thread_unblock(cur);
 }
 
 /* Returns the current thread's priority. */
@@ -376,7 +380,7 @@ thread_get_recent_cpu (void)
   return 0;
 }
 
-/* cmp fuction for insert thread into list */
+/* cmp fuction for insert thread into list by rym */
 bool
 priority_cmp(struct list_elem* a, struct list_elem* b, void* AUX)
 {
@@ -472,7 +476,7 @@ init_thread (struct thread *t, const char *name, int priority)
   t->magic = THREAD_MAGIC;
 
   old_level = intr_disable ();
-  list_insert_ordered (&all_list, &t->allelem, (list_less_func *)&priority_cmp, NULL);
+  list_insert_ordered (&all_list, &t->allelem, (list_less_func *)&priority_cmp, NULL);//change by rym
   intr_set_level (old_level);
 }
 

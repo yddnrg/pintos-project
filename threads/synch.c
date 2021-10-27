@@ -67,10 +67,10 @@ sema_down (struct semaphore *sema)
 
   old_level = intr_disable ();
   while (sema->value == 0) 
-    {
-      list_insert_ordered (&sema->waiters, &thread_current ()->elem, (list_less_func *)&priority_cmp, NULL);//change by rym
-      thread_block ();
-    }
+  {
+    list_insert_ordered (&sema->waiters, &thread_current ()->elem, (list_less_func *)&priority_cmp, NULL);//change by rym
+    thread_block ();
+  }
   sema->value--;
   intr_set_level (old_level);
 }
@@ -329,7 +329,7 @@ cond_signal (struct condition *cond, struct lock *lock UNUSED)
 
   if (!list_empty (&cond->waiters)) 
   {
-    //sema has got the thread(see line 302)
+    //sema has got the thread by rym
     list_sort(&cond->waiters, (list_less_func *)&sema_priortity_cmp, NULL);
     sema_up (&list_entry (list_pop_front (&cond->waiters),
                           struct semaphore_elem, elem)->semaphore);

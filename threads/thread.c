@@ -341,6 +341,7 @@ thread_set_priority (int new_priority)
   thread_current ()->priority = new_priority;
   /* change by rym */
   /* maybe bug */
+  thread_current ()->original_priority = new_priority;
   thread_yield();
 }
 

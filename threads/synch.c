@@ -246,10 +246,12 @@ lock_release (struct lock *lock)
   ASSERT (lock != NULL);
   ASSERT (lock_held_by_current_thread (lock));
   list_remove(&lock->elem);
+  /* change by rym */
   if(!list_empty(&lock->holder->lock_list))
-    lock->holder->priority = list_entry(list_front(&lock->holder->lock_list), struct lock, elem)->max_priority;//change by rym
+    lock->holder->priority = list_entry(list_front(&lock->holder->lock_list), struct lock, elem)->max_priority;
   else
     lock->holder->priority = lock->holder->original_priority;
+  /* change over */
   lock->holder = NULL;
   sema_up (&lock->semaphore);
 }

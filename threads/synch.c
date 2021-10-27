@@ -199,7 +199,12 @@ lock_acquire (struct lock *lock)
   ASSERT (lock != NULL);
   ASSERT (!intr_context ());
   ASSERT (!lock_held_by_current_thread (lock));
-
+  /* change by rym :donate one*/
+  if(lock->holder != NULL && lock->holder->priority < thread_current()->priority)
+  {
+    lock->holder->priority = thread_current()->priority;
+  }
+  /* change over */
   sema_down (&lock->semaphore);
   lock->holder = thread_current ();
 }
@@ -234,7 +239,7 @@ lock_release (struct lock *lock)
 {
   ASSERT (lock != NULL);
   ASSERT (lock_held_by_current_thread (lock));
-
+  lock->holder->priority=lock->holder->original_priority;//change by rym
   lock->holder = NULL;
   sema_up (&lock->semaphore);
 }

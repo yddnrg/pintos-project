@@ -182,6 +182,7 @@ lock_init (struct lock *lock)
   ASSERT (lock != NULL);
 
   lock->holder = NULL;
+  lock->max_priority = PRI_MIN;
   sema_init (&lock->semaphore, 1);
 }
 
@@ -199,13 +200,18 @@ lock_acquire (struct lock *lock)
   ASSERT (lock != NULL);
   ASSERT (!intr_context ());
   ASSERT (!lock_held_by_current_thread (lock));
-  /* change by rym :donate one*/
-  if(lock->holder != NULL && lock->holder->priority < thread_current()->priority)
+  /* change by rym :donate one */
+  if(lock->holder != NULL && lock->max_priority < thread_current()->priority)
   {
-    lock->holder->priority = thread_current()->priority;
+    if(thread_current()->priority > lock->holder->priority)
+      lock->holder->priority = thread_current()->priority;
+    lock->max_priority = thread_current()->priority;
   }
   /* change over */
   sema_down (&lock->semaphore);
+  /* change by rym :donate multiple */
+  list_insert_ordered (&thread_current ()->lock_list, &lock->elem, lock_priority_cmp, NULL);
+  /* change over */
   lock->holder = thread_current ();
 }
 
@@ -239,7 +245,11 @@ lock_release (struct lock *lock)
 {
   ASSERT (lock != NULL);
   ASSERT (lock_held_by_current_thread (lock));
-  lock->holder->priority=lock->holder->original_priority;//change by rym
+  list_remove(&lock->elem);
+  if(!list_empty(&lock->holder->lock_list))
+    lock->holder->priority = list_entry(list_front(&lock->holder->lock_list), struct lock, elem)->max_priority;//change by rym
+  else
+    lock->holder->priority = lock->holder->original_priority;
   lock->holder = NULL;
   sema_up (&lock->semaphore);
 }
@@ -353,7 +363,7 @@ cond_broadcast (struct condition *cond, struct lock *lock)
     cond_signal (cond, lock);
 }
 
-/* cmp fuction for insert sema into list accoeding to semaphore by rym */
+/* cmp fuction for insert sema into list according to semaphore by rym */
 bool
 sema_priortity_cmp(struct list_elem* a, struct list_elem* b, void* AUX)
 {
@@ -364,4 +374,10 @@ sema_priortity_cmp(struct list_elem* a, struct list_elem* b, void* AUX)
   struct list_elem *a_elem = list_front(&a_sema->semaphore.waiters);
   struct list_elem *b_elem = list_front(&b_sema->semaphore.waiters);
   return list_entry(a_elem, struct thread, elem)->priority > list_entry(b_elem, struct thread, elem)->priority;
+}
+/* cmp fuction for insert lock into list according to waiting priority by rym */
+bool
+lock_priority_cmp(struct list_elem* a, struct list_elem* b, void* AUX)
+{
+  return list_entry(a, struct lock, elem)->max_priority > list_entry(b, struct lock, elem)->max_priority;
 }

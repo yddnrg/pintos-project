@@ -22,6 +22,10 @@ struct lock
   {
     struct thread *holder;      /* Thread holding lock (for debugging). */
     struct semaphore semaphore; /* Binary semaphore controlling access. */
+
+    /* add by rym */
+    struct list_elem elem;      /* for list */
+    int max_priority;
   };
 
 void lock_init (struct lock *);
@@ -43,6 +47,7 @@ void cond_broadcast (struct condition *, struct lock *);
 
 /* Function defined by rym */
 bool sema_priortity_cmp(struct list_elem* a, struct list_elem* b, void* AUX);
+bool lock_priority_cmp(struct list_elem* a, struct list_elem* b, void* AUX);
 
 /* Optimization barrier.
 

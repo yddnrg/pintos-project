@@ -95,6 +95,7 @@ struct thread
 
     /* add by rym */
     int original_priority;              /* save priority before donating */
+    struct list lock_list;              /* save the locks which current thread have */
 
 #ifdef USERPROG
     /* Owned by userprog/process.c. */

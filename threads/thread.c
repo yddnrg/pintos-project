@@ -477,6 +477,7 @@ init_thread (struct thread *t, const char *name, int priority)
   t->stack = (uint8_t *) t + PGSIZE;
   t->priority = priority;
   t->original_priority = priority;      //change by rym
+  list_init(&t->lock_list);             //change by rym
   t->magic = THREAD_MAGIC;
 
   old_level = intr_disable ();

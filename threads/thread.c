@@ -338,11 +338,14 @@ thread_foreach (thread_action_func *func, void *aux)
 void
 thread_set_priority (int new_priority) 
 {
-  thread_current ()->priority = new_priority;
   /* change by rym */
   /* maybe bug */
   thread_current ()->original_priority = new_priority;
-  thread_yield();
+  if(list_empty(&thread_current()->lock_list) || thread_current()->priority < new_priority)
+  {
+    thread_current()->priority = new_priority;
+    thread_yield();
+  }
 }
 
 /* Returns the current thread's priority. */

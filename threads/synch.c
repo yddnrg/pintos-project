@@ -216,9 +216,8 @@ lock_acquire (struct lock *lock)
       t->priority = l->max_priority;
 
       t = t->apply_thread;
-      if(!t)
+      if(!t || list_empty(&t->lock_list))
         break;
-      ASSERT(t!=NULL);
       l = list_entry(list_front(&t->lock_list), struct lock, elem);
     }
   }

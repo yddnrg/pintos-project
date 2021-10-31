@@ -197,26 +197,37 @@ lock_init (struct lock *lock)
 void
 lock_acquire (struct lock *lock)
 {
+  struct thread *t = lock->holder;
+  struct lock *l;
+  struct thread * thread_cur = thread_current();
+
   ASSERT (lock != NULL);
   ASSERT (!intr_context ());
   ASSERT (!lock_held_by_current_thread (lock));
-  /* change by rym :donate one */
-  if(lock->holder != NULL && lock->max_priority < thread_current()->priority)
+  /* change by rym :donate nest */
+  if(lock->holder != NULL)
   {
-    if(thread_current()->priority > lock->holder->priority)
-      lock->holder->priority = thread_current()->priority;
-    lock->max_priority = thread_current()->priority;
+    thread_current()->apply_thread = lock->holder;
+    t = lock->holder;
+    l = lock;
+    while(t && thread_cur->priority > l->max_priority)
+    {
+      l->max_priority = thread_cur->priority;
+      t->priority = l->max_priority;
+
+      t = t->apply_thread;
+      if(!t)
+        break;
+      ASSERT(t!=NULL);
+      l = list_entry(list_front(&t->lock_list), struct lock, elem);
+    }
   }
   /* change over */
   sema_down (&lock->semaphore);
   /* change by rym :donate multiple */
+  thread_cur->apply_thread = NULL;
   list_insert_ordered (&thread_current ()->lock_list, &lock->elem, lock_priority_cmp, NULL);
   lock->max_priority = thread_current()->priority;
-  // if(lock->max_priority > thread_current ()->priority)
-  // {
-  //   thread_current ()->priority = lock->max_priority;
-  //   thread_yield ();
-  // }
   /* change over */
   lock->holder = thread_current ();
 }
@@ -254,7 +265,11 @@ lock_release (struct lock *lock)
   list_remove(&lock->elem);
   /* change by rym */
   if(!list_empty(&lock->holder->lock_list))
-    lock->holder->priority = list_entry(list_front(&lock->holder->lock_list), struct lock, elem)->max_priority;
+  {
+    struct lock *lock_tmp = list_entry(list_front(&lock->holder->lock_list), struct lock, elem);
+    if(lock_tmp->max_priority > lock->holder->original_priority)
+      lock->holder->priority = lock_tmp->max_priority;
+  } 
   else
     lock->holder->priority = lock->holder->original_priority;
   /* change over */

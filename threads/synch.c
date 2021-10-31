@@ -68,7 +68,7 @@ sema_down (struct semaphore *sema)
   old_level = intr_disable ();
   while (sema->value == 0) 
   {
-    list_insert_ordered (&sema->waiters, &thread_current ()->elem, (list_less_func *)&priority_cmp, NULL);//change by rym
+    list_push_back (&sema->waiters, &thread_current ()->elem);//change by rym, orderer_insert -> push back,to be faster
     thread_block ();
   }
   sema->value--;
@@ -113,9 +113,13 @@ sema_up (struct semaphore *sema)
   ASSERT (sema != NULL);
 
   old_level = intr_disable ();
-  if (!list_empty (&sema->waiters)) 
+  if (!list_empty (&sema->waiters))
+  {
+    list_sort (&sema->waiters, priority_cmp, NULL);     //change by rym for donate-sema
     thread_unblock (list_entry (list_pop_front (&sema->waiters),
                                 struct thread, elem));
+  } 
+    
   sema->value++;
   /* change by rym,
   current thread maybe doesn't have the largest priotity
@@ -227,6 +231,11 @@ lock_acquire (struct lock *lock)
   thread_cur->apply_thread = NULL;
   list_insert_ordered (&thread_current ()->lock_list, &lock->elem, lock_priority_cmp, NULL);
   lock->max_priority = thread_current()->priority;
+  if (lock->max_priority > thread_current ()->priority)
+  {
+    thread_current ()->priority = lock->max_priority;
+    thread_yield ();
+  }
   /* change over */
   lock->holder = thread_current ();
 }

@@ -231,11 +231,6 @@ lock_acquire (struct lock *lock)
   thread_cur->apply_thread = NULL;
   list_insert_ordered (&thread_current ()->lock_list, &lock->elem, lock_priority_cmp, NULL);
   lock->max_priority = thread_current()->priority;
-  if (lock->max_priority > thread_current ()->priority)
-  {
-    thread_current ()->priority = lock->max_priority;
-    thread_yield ();
-  }
   /* change over */
   lock->holder = thread_current ();
 }

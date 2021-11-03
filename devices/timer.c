@@ -248,15 +248,3 @@ real_time_delay (int64_t num, int32_t denom)
   ASSERT (denom % 1000 == 0);
   busy_wait (loops_per_tick * num / 1000 * TIMER_FREQ / (denom / 1000)); 
 }
-void
-blocked_thread_check(struct thread *t, void *aux UNUSED)
-{
-    if (t->status == THREAD_BLOCKED && t->ticks_blocked > 0)
-    {
-        t->ticks_blocked--;
-        if (t->ticks_blocked==0)
-        {
-            thread_unblocked(t);
-        }
-    }
-}

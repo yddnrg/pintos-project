@@ -172,6 +172,8 @@ thread_create (const char *name, int priority,
   struct switch_threads_frame *sf;
   tid_t tid;
 
+  t->ticks_blocked = 0;
+
   ASSERT (function != NULL);
 
   /* Allocate thread. */
@@ -602,3 +604,16 @@ allocate_tid (void)
 /* Offset of `stack' member within `struct thread'.
    Used by switch.S, which can't figure it out on its own. */
 uint32_t thread_stack_ofs = offsetof (struct thread, stack);
+
+void
+blocked_thread_check(struct thread *t, void *aux UNUSED)
+{
+    if (t->status == THREAD_BLOCKED && t->ticks_blocked > 0)
+    {
+        t->ticks_blocked--;
+        if (t->ticks_blocked==0)
+        {
+            thread_unblocked(t);
+        }
+    }
+}

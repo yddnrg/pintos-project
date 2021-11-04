@@ -103,11 +103,7 @@ struct thread
     /* Owned by thread.c. */
     unsigned magic;                     /* Detects stack overflow. */
 
-    int64_t ticks_blocked;              /* Record the time the thread has been blocked. */
-    struct list locks;                  /* Locks that the thread is holding. */
-    struct lock *lock_waiting;          /* The lock that the thread is waiting for. */
-    int nice;                           /* Niceness. */
-    fixed_t recent_cpu;                 /* Recent CPU. */
+    int64_t ticks_blocked;              /* add by hwh */
   };
 
 /* If false (default), use round-robin scheduler.
@@ -143,6 +139,7 @@ void thread_set_nice (int);
 int thread_get_recent_cpu (void);
 int thread_get_load_avg (void);
 
+/* defined by hwh*/
 void blocked_thread_check (struct thread *t, void *aux UNUSED);
 
 #endif /* threads/thread.h */

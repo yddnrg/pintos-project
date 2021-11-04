@@ -142,5 +142,6 @@ int thread_get_load_avg (void);
 /* defined by hwh*/
 void blocked_thread_check (struct thread *t, void *aux UNUSED);
 bool thread_cmp_priority (const struct list_elem *a, const struct list_elem *b, void *aux UNUSED);
+struct thread *next_thread_to_run(void);
 
 #endif /* threads/thread.h */

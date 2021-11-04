@@ -4,6 +4,8 @@
 #include <debug.h>
 #include <list.h>
 #include <stdint.h>
+#include "synch.h"
+#include "fixed_point.h"
 
 /* States in a thread's life cycle. */
 enum thread_status
@@ -90,14 +92,8 @@ struct thread
     int priority;                       /* Priority. */
     struct list_elem allelem;           /* List element for all threads list. */
 
-    int64_t ticks_blocked;
     /* Shared between thread.c and synch.c. */
     struct list_elem elem;              /* List element. */
-
-    /* add by rym */
-    int original_priority;              /* save priority before donating */
-    struct list lock_list;              /* save the locks which current thread have */
-    struct thread *apply_thread;         /* save next apply thread */
 
 #ifdef USERPROG
     /* Owned by userprog/process.c. */
@@ -106,6 +102,12 @@ struct thread
 
     /* Owned by thread.c. */
     unsigned magic;                     /* Detects stack overflow. */
+
+    int64_t ticks_blocked;              /* Record the time the thread has been blocked. */
+    struct list locks;                  /* Locks that the thread is holding. */
+    struct lock *lock_waiting;          /* The lock that the thread is waiting for. */
+    int nice;                           /* Niceness. */
+    fixed_t recent_cpu;                 /* Recent CPU. */
   };
 
 /* If false (default), use round-robin scheduler.
@@ -136,16 +138,11 @@ void thread_yield (void);
 typedef void thread_action_func (struct thread *t, void *aux);
 void thread_foreach (thread_action_func *, void *);
 
-int thread_get_priority (void);
-void thread_set_priority (int);
-
 int thread_get_nice (void);
 void thread_set_nice (int);
 int thread_get_recent_cpu (void);
 int thread_get_load_avg (void);
-void blocked_thread_check(struct thread*t,void *aux UNUSED);
 
-/* Function defined by rym */
-bool priority_cmp(struct list_elem* a, struct list_elem* b, void* AUX);
+void blocked_thread_check (struct thread *t, void *aux UNUSED);
 
 #endif /* threads/thread.h */

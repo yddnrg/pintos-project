@@ -105,6 +105,10 @@ static bool is_thread(struct thread *)UNUSED;
     init_thread(initial_thread, "main", PRI_DEFAULT);
     initial_thread->status = THREAD_RUNNING;
     initial_thread->tid = allocate_tid();
+
+    //zhy
+    initial_thread->nice = 0;
+    initial_thread->recent_cpu = 0;
 }
 
 /* Starts preemptive thread scheduling by enabling interrupts.
@@ -334,8 +338,7 @@ thread_foreach(thread_action_func *func, void *aux) {
 /* Sets the current thread's priority to NEW_PRIORITY. */
 void
 thread_set_priority(int new_priority) {
-    if (thread_mlfqs)
-    {
+    if (thread_mlfqs) {
         return;
     }
     /* change by rym */
@@ -373,14 +376,14 @@ thread_get_nice(void) {
 int
 thread_get_load_avg(void) {
     /* Not yet implemented. */
-    return fp_to_int_round( mult_mixed(load_avg, 100) );
+    return fp_to_int_round(mult_mixed(load_avg, 100));
 }
 
 /* Returns 100 times the current thread's recent_cpu value. */
 int
 thread_get_recent_cpu(void) {
     /* Not yet implemented. */
-    return fp_to_int_round( mult_mixed(thread_current()->recent_cpu, 100) );
+    return fp_to_int_round(mult_mixed(thread_current()->recent_cpu, 100));
 }
 
 /* cmp fuction for insert thread into list by rym */
@@ -393,71 +396,60 @@ priority_cmp(struct list_elem *a, struct list_elem *b, void *AUX) {
 
 //zhy
 
-void mlfqs_priority (struct thread *t)
-{
-    if (t == idle_thread)
-    {
+void mlfqs_priority(struct thread *t) {
+    if (t == idle_thread) {
         return;
     }
     int term1 = int_to_fp(PRI_MAX);
-    int term2 = div_mixed( t->recent_cpu, 4);
-    int term3 = 2*t->nice;
+    int term2 = div_mixed(t->recent_cpu, 4);
+    int term3 = 2 * t->nice;
     term1 = sub_fp(term1, term2);
     term1 = sub_mixed(term1, term3);
     t->priority = fp_to_int(term1);
-    if (t->priority < PRI_MIN)
-    {
+    if (t->priority < PRI_MIN) {
         t->priority = PRI_MIN;
     }
-    if (t->priority > PRI_MAX)
-    {
+    if (t->priority > PRI_MAX) {
         t->priority = PRI_MAX;
     }
 }
 
-void mlfqs_recent_cpu (struct thread *t)
-{
-    if (t == idle_thread)
-    {
+void mlfqs_recent_cpu(struct thread *t) {
+    if (t == idle_thread) {
         return;
     }
     int term1 = mult_mixed(load_avg, 2);
-    term1 = div_fp(term1, add_mixed(term1, 1) );
+    term1 = div_fp(term1, add_mixed(term1, 1));
     term1 = mult_fp(term1, t->recent_cpu);
     t->recent_cpu = add_mixed(term1, t->nice);
 }
 
-void mlfqs_load_avg (void)
-{
+void mlfqs_load_avg(void) {
     int term2 = list_size(&ready_list);
-    if (thread_current() != idle_thread)
-    {
+    if (thread_current() != idle_thread) {
         term2++;
     }
     int term1 = div_mixed(int_to_fp(59), 60);
     term1 = mult_fp(term1, load_avg);
     term2 = div_mixed(int_to_fp(term2), 60);
     load_avg = add_fp(term1, term2);
-    ASSERT (load_avg >= 0)
+    ASSERT(load_avg >= 0)
 }
 
-void mlfqs_increment (void)
-{
-    if (thread_current() == idle_thread)
-    {
+void mlfqs_increment(void) {
+    if (thread_current() == idle_thread) {
         return;
     }
     thread_current()->recent_cpu = add_mixed(
             thread_current()->recent_cpu, 1);
 }
 
-void mlfqs_update (void)
-{
+void mlfqs_update(void) {
     struct list_elem *e;
     for (e = list_begin(&all_list); e != list_end(&all_list);
-         e = list_next(e))
-    {
-        struct thread *t = list_entry(e, struct thread, allelem);
+         e = list_next(e)) {
+        struct thread *t = list_entry(e,
+        struct thread, allelem);
         mlfqs_recent_cpu(t);
         mlfqs_priority(t);
     }

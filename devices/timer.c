@@ -178,7 +178,7 @@ timer_interrupt (struct intr_frame *args UNUSED)
   //zhy
     if (thread_mlfqs)
     {
-        mlfqs_increment();
+        mlfqs_increase();
         if (ticks % TIMER_FREQ == 0)
         {
             mlfqs_load_avg();

@@ -436,7 +436,7 @@ void mlfqs_load_avg(void) {
     ASSERT(load_avg >= 0)
 }
 
-void mlfqs_increment(void) {
+void mlfqs_increase(void) {
     if (thread_current() == idle_thread) {
         return;
     }

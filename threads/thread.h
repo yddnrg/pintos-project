@@ -103,7 +103,7 @@ struct thread
     int recent_cpu;
 
     /* Used for timer sleep */
-    int64_t ticks;
+    int64_t ticks_blocked;
 
 #ifdef USERPROG
     /* Owned by userprog/process.c. */
@@ -158,7 +158,8 @@ void mlfqs_priority (struct thread *t);
 void mlfqs_recent_cpu (struct thread *t);
 void mlfqs_load_avg (void);
 void mlfqs_increase (void);
-
 void mlfqs_update (void);
+
+void blocked_thread_check (struct thread *t, void *aux UNUSED);
 
 #endif /* threads/thread.h */

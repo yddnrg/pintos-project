@@ -105,10 +105,6 @@ static bool is_thread(struct thread *)UNUSED;
     init_thread(initial_thread, "main", PRI_DEFAULT);
     initial_thread->status = THREAD_RUNNING;
     initial_thread->tid = allocate_tid();
-
-    //zhy
-    initial_thread->nice = 0;
-    initial_thread->recent_cpu = 0;
 }
 
 /* Starts preemptive thread scheduling by enabling interrupts.
@@ -450,8 +446,10 @@ void mlfqs_update(void) {
          e = list_next(e)) {
         struct thread *t = list_entry(e,
         struct thread, allelem);
-        mlfqs_recent_cpu(t);
-        mlfqs_priority(t);
+        if (t != idle_thread) {
+            mlfqs_recent_cpu(t);
+            mlfqs_priority(t);
+        }
     }
 }
 
@@ -540,6 +538,10 @@ init_thread(struct thread *t, const char *name, int priority) {
     list_init(&t->lock_list);             //change by rym
     t->apply_thread = NULL;               //change by rym
     t->magic = THREAD_MAGIC;
+
+    //zhy
+    t->nice = 0;
+    t->recent_cpu = 0;
 
     old_level = intr_disable();
     list_insert_ordered(&all_list, &t->allelem, (list_less_func * ) & priority_cmp, NULL);//change by rym
@@ -655,3 +657,17 @@ allocate_tid(void) {
    Used by switch.S, which can't figure it out on its own. */
 uint32_t thread_stack_ofs = offsetof(
 struct thread, stack);
+
+/* Check the blocked thread */
+void
+blocked_thread_check (struct thread *t, void *aux UNUSED)
+{
+    if (t->status == THREAD_BLOCKED && t->ticks_blocked > 0)
+    {
+        t->ticks_blocked--;
+        if (t->ticks_blocked == 0)
+        {
+            thread_unblock(t);
+        }
+    }
+}

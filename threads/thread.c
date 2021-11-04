@@ -617,7 +617,7 @@ allocate_tid (void)
    Used by switch.S, which can't figure it out on its own. */
 uint32_t thread_stack_ofs = offsetof (struct thread, stack);
 
-/* Check the blocked thread */
+/* add by hwh*/
 void
 blocked_thread_check (struct thread *t, void *aux UNUSED)
 {
@@ -628,5 +628,23 @@ blocked_thread_check (struct thread *t, void *aux UNUSED)
       {
           thread_unblock(t);
       }
+  }
+}
+
+bool
+thread_cmp_priority (const struct list_elem *a, const struct list_elem *b, void *aux UNUSED)
+{
+  return list_entry(a, struct thread, elem)->priority > list_entry(b, struct thread, elem)->priority;
+}
+
+static struct thread *
+next_thread_to_run (void)
+{
+  if (list_empty (&ready_list))
+    return idle_thread;
+  else{
+    struct list_elem *max_priority = list_max (&ready_list,thread_compare_priority,NULL);
+    list_remove (max_priority);
+    return list_entry (max_priority,struct thread,elem);
   }
 }

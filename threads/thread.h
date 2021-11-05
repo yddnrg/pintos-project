@@ -4,6 +4,11 @@
 #include <debug.h>
 #include <list.h>
 #include <stdint.h>
+<<<<<<< HEAD
+=======
+#include "synch.h"
+#include "fixed_point.h"
+>>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
 
 /* States in a thread's life cycle. */
 enum thread_status
@@ -93,6 +98,7 @@ struct thread
     /* Shared between thread.c and synch.c. */
     struct list_elem elem;              /* List element. */
 
+<<<<<<< HEAD
     /* add by rym */
     int original_priority;              /* save priority before donating */
     struct list lock_list;              /* save the locks which current thread have */
@@ -105,6 +111,8 @@ struct thread
     /* Used for timer sleep */
     int64_t ticks_blocked;
 
+=======
+>>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
 #ifdef USERPROG
     /* Owned by userprog/process.c. */
     uint32_t *pagedir;                  /* Page directory. */
@@ -112,6 +120,11 @@ struct thread
 
     /* Owned by thread.c. */
     unsigned magic;                     /* Detects stack overflow. */
+<<<<<<< HEAD
+=======
+
+    int64_t ticks_blocked;              /* add by hwh */
+>>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
   };
 
 /* If false (default), use round-robin scheduler.
@@ -142,14 +155,18 @@ void thread_yield (void);
 typedef void thread_action_func (struct thread *t, void *aux);
 void thread_foreach (thread_action_func *, void *);
 
+<<<<<<< HEAD
 int thread_get_priority (void);
 void thread_set_priority (int);
 
+=======
+>>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
 int thread_get_nice (void);
 void thread_set_nice (int);
 int thread_get_recent_cpu (void);
 int thread_get_load_avg (void);
 
+<<<<<<< HEAD
 /* Function defined by rym */
 bool priority_cmp(struct list_elem* a, struct list_elem* b, void* AUX);
 
@@ -161,5 +178,11 @@ void mlfqs_increase (void);
 void mlfqs_update (void);
 
 void blocked_thread_check (struct thread *t, void *aux UNUSED);
+=======
+/* defined by hwh*/
+void blocked_thread_check (struct thread *t, void *aux UNUSED);
+bool thread_cmp_priority (const struct list_elem *a, const struct list_elem *b, void *aux UNUSED);
+struct thread *next_thread_to_run(void);
+>>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
 
 #endif /* threads/thread.h */

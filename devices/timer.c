@@ -7,11 +7,6 @@
 #include "threads/interrupt.h"
 #include "threads/synch.h"
 #include "threads/thread.h"
-<<<<<<< HEAD
-  
-=======
-
->>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
 /* See [8254] for hardware details of the 8254 timer chip. */
 
 #if TIMER_FREQ < 19
@@ -21,10 +16,6 @@
 #error TIMER_FREQ <= 1000 recommended
 #endif
 
-<<<<<<< HEAD
-
-=======
->>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
 /* Number of timer ticks since OS booted. */
 static int64_t ticks;
 
@@ -41,11 +32,7 @@ static void real_time_delay (int64_t num, int32_t denom);
 /* Sets up the timer to interrupt TIMER_FREQ times per second,
    and registers the corresponding interrupt. */
 void
-<<<<<<< HEAD
-timer_init (void) 
-=======
 timer_init (void)
->>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
 {
   pit_configure_channel (0, 2, TIMER_FREQ);
   intr_register_ext (0x20, timer_interrupt, "8254 Timer");
@@ -53,11 +40,7 @@ timer_init (void)
 
 /* Calibrates loops_per_tick, used to implement brief delays. */
 void
-<<<<<<< HEAD
-timer_calibrate (void) 
-=======
 timer_calibrate (void)
->>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
 {
   unsigned high_bit, test_bit;
 
@@ -67,11 +50,7 @@ timer_calibrate (void)
   /* Approximate loops_per_tick as the largest power-of-two
      still less than one timer tick. */
   loops_per_tick = 1u << 10;
-<<<<<<< HEAD
-  while (!too_many_loops (loops_per_tick << 1)) 
-=======
   while (!too_many_loops (loops_per_tick << 1))
->>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
     {
       loops_per_tick <<= 1;
       ASSERT (loops_per_tick != 0);
@@ -80,11 +59,7 @@ timer_calibrate (void)
   /* Refine the next 8 bits of loops_per_tick. */
   high_bit = loops_per_tick;
   for (test_bit = high_bit >> 1; test_bit != high_bit >> 10; test_bit >>= 1)
-<<<<<<< HEAD
-    if (!too_many_loops (loops_per_tick | test_bit))
-=======
     if (!too_many_loops (high_bit | test_bit))
->>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
       loops_per_tick |= test_bit;
 
   printf ("%'"PRIu64" loops/s.\n", (uint64_t) loops_per_tick * TIMER_FREQ);
@@ -92,11 +67,7 @@ timer_calibrate (void)
 
 /* Returns the number of timer ticks since the OS booted. */
 int64_t
-<<<<<<< HEAD
-timer_ticks (void) 
-=======
 timer_ticks (void)
->>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
 {
   enum intr_level old_level = intr_disable ();
   int64_t t = ticks;
@@ -107,33 +78,11 @@ timer_ticks (void)
 /* Returns the number of timer ticks elapsed since THEN, which
    should be a value once returned by timer_ticks(). */
 int64_t
-<<<<<<< HEAD
-timer_elapsed (int64_t then) 
-=======
 timer_elapsed (int64_t then)
->>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
 {
   return timer_ticks () - then;
 }
 
-<<<<<<< HEAD
-/* Sleeps for approximately TICKS timer ticks.  Interrupts must
-   be turned on. */
-void
-timer_sleep (int64_t ticks) 
-{
-    if (ticks <= 0)
-    {
-        return;
-    }
-    ASSERT (intr_get_level () == INTR_ON);
-    enum intr_level old_level = intr_disable ();
-    struct thread *current_thread = thread_current ();
-    current_thread->ticks_blocked = ticks;
-    thread_block ();
-    intr_set_level (old_level);
-
-=======
 /* changed by hwh*/
 void
 timer_sleep (int64_t ticks)
@@ -148,17 +97,12 @@ timer_sleep (int64_t ticks)
   current_thread->ticks_blocked = ticks;
   thread_block ();
   intr_set_level (old_level);
->>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
 }
 
 /* Sleeps for approximately MS milliseconds.  Interrupts must be
    turned on. */
 void
-<<<<<<< HEAD
-timer_msleep (int64_t ms) 
-=======
 timer_msleep (int64_t ms)
->>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
 {
   real_time_sleep (ms, 1000);
 }
@@ -166,11 +110,7 @@ timer_msleep (int64_t ms)
 /* Sleeps for approximately US microseconds.  Interrupts must be
    turned on. */
 void
-<<<<<<< HEAD
-timer_usleep (int64_t us) 
-=======
 timer_usleep (int64_t us)
->>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
 {
   real_time_sleep (us, 1000 * 1000);
 }
@@ -178,11 +118,7 @@ timer_usleep (int64_t us)
 /* Sleeps for approximately NS nanoseconds.  Interrupts must be
    turned on. */
 void
-<<<<<<< HEAD
-timer_nsleep (int64_t ns) 
-=======
 timer_nsleep (int64_t ns)
->>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
 {
   real_time_sleep (ns, 1000 * 1000 * 1000);
 }
@@ -195,11 +131,7 @@ timer_nsleep (int64_t ns)
    will cause timer ticks to be lost.  Thus, use timer_msleep()
    instead if interrupts are enabled. */
 void
-<<<<<<< HEAD
-timer_mdelay (int64_t ms) 
-=======
 timer_mdelay (int64_t ms)
->>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
 {
   real_time_delay (ms, 1000);
 }
@@ -212,11 +144,7 @@ timer_mdelay (int64_t ms)
    will cause timer ticks to be lost.  Thus, use timer_usleep()
    instead if interrupts are enabled. */
 void
-<<<<<<< HEAD
-timer_udelay (int64_t us) 
-=======
 timer_udelay (int64_t us)
->>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
 {
   real_time_delay (us, 1000 * 1000);
 }
@@ -229,37 +157,23 @@ timer_udelay (int64_t us)
    will cause timer ticks to be lost.  Thus, use timer_nsleep()
    instead if interrupts are enabled.*/
 void
-<<<<<<< HEAD
-timer_ndelay (int64_t ns) 
-=======
 timer_ndelay (int64_t ns)
->>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
 {
   real_time_delay (ns, 1000 * 1000 * 1000);
 }
 
 /* Prints timer statistics. */
 void
-<<<<<<< HEAD
-timer_print_stats (void) 
-{
-  printf ("Timer: %"PRId64" ticks\n", timer_ticks ());
-}
-
-/* Timer interrupt handler. */
-=======
 timer_print_stats (void)
 {
   printf ("Timer: %"PRId64" ticks\n", timer_ticks ());
 }
 
 /* change by hwh. */
->>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
 static void
-timer_interrupt (struct intr_frame *args UNUSED)
+timer_interrupt (struct intr_frame *args )
 {
   ticks++;
-<<<<<<< HEAD
   thread_foreach (blocked_thread_check, NULL);
   thread_tick ();
 
@@ -348,8 +262,4 @@ real_time_delay (int64_t num, int32_t denom)
      the possibility of overflow. */
   ASSERT (denom % 1000 == 0);
   busy_wait (loops_per_tick * num / 1000 * TIMER_FREQ / (denom / 1000)); 
-=======
-  thread_tick ();
-  thread_foreach(check_blocked_time,NULL);
->>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
 }

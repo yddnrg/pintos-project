@@ -209,7 +209,7 @@ lock_acquire (struct lock *lock)
   ASSERT (!intr_context ());
   ASSERT (!lock_held_by_current_thread (lock));
   /* change by rym :donate nest */
-  if(lock->holder != NULL)
+  if(lock->holder != NULL && !thread_mlfqs)
   {
     thread_current()->apply_thread = lock->holder;
     t = lock->holder;
@@ -228,9 +228,13 @@ lock_acquire (struct lock *lock)
   /* change over */
   sema_down (&lock->semaphore);
   /* change by rym :donate multiple */
-  thread_cur->apply_thread = NULL;
+  if(!thread_mlfqs)
+  {
+    thread_cur->apply_thread = NULL;
   list_insert_ordered (&thread_current ()->lock_list, &lock->elem, lock_priority_cmp, NULL);
   lock->max_priority = thread_current()->priority;
+  }
+  
   /* change over */
   lock->holder = thread_current ();
 }
@@ -265,16 +269,21 @@ lock_release (struct lock *lock)
 {
   ASSERT (lock != NULL);
   ASSERT (lock_held_by_current_thread (lock));
-  list_remove(&lock->elem);
+  
   /* change by rym */
-  if(!list_empty(&lock->holder->lock_list))
+  if(!thread_mlfqs)
+  {
+    list_remove(&lock->elem);
+    if(!list_empty(&lock->holder->lock_list))
   {
     struct lock *lock_tmp = list_entry(list_front(&lock->holder->lock_list), struct lock, elem);
     if(lock_tmp->max_priority > lock->holder->original_priority)
-      lock->holder->priority = lock_tmp->max_priority;
+    lock->holder->priority = lock_tmp->max_priority;
   } 
   else
     lock->holder->priority = lock->holder->original_priority;
+  }
+  
   /* change over */
   lock->holder = NULL;
   sema_up (&lock->semaphore);

@@ -35,7 +35,6 @@ static struct thread *idle_thread;
 
 /* Initial thread, the thread running init.c:main(). */
 static struct thread *initial_thread;
-
 /* Lock used by allocate_tid(). */
 static struct lock tid_lock;
 
@@ -382,6 +381,8 @@ thread_get_recent_cpu(void) {
     return fp_to_int_round(mult_mixed(thread_current()->recent_cpu, 100));
 }
 
+
+
 /* cmp fuction for insert thread into list by rym */
 bool
 priority_cmp(struct list_elem *a, struct list_elem *b, void *AUX) {
@@ -410,6 +411,8 @@ void mlfqs_priority(struct thread *t) {
     }
 }
 
+
+
 void mlfqs_recent_cpu(struct thread *t) {
     if (t == idle_thread) {
         return;
@@ -430,7 +433,6 @@ void mlfqs_load_avg(void) {
     term1 = mult_fp(term1, load_avg);
     term2 = div_mixed(int_to_fp(term2), 60);
     load_avg = add_fp(term1, term2);
-    //load_avg = add_fp(div_mixed(mult_mixed(load_avg, 59), 60), div_mixed(int_to_fp(term2), 60));
     ASSERT(load_avg >= 0)
 }
 
@@ -442,7 +444,7 @@ void mlfqs_increase(void) {
             thread_current()->recent_cpu, 1);
 }
 
-void mlfqs_update(void) {
+void mlfqs_update_cpu(void) {
     struct list_elem *e;
     for (e = list_begin(&all_list); e != list_end(&all_list);
          e = list_next(e)) {
@@ -450,6 +452,17 @@ void mlfqs_update(void) {
         struct thread, allelem);
         if (t != idle_thread) {
             mlfqs_recent_cpu(t);
+        }
+    }
+}
+
+void mlfqs_update_pri(void) {
+    struct list_elem *e;
+    for (e = list_begin(&all_list); e != list_end(&all_list);
+         e = list_next(e)) {
+        struct thread *t = list_entry(e,
+        struct thread, allelem);
+        if (t != idle_thread) {
             mlfqs_priority(t);
         }
     }
@@ -543,7 +556,8 @@ init_thread(struct thread *t, const char *name, int priority) {
 
     //zhy
     t->nice = 0;
-    t->recent_cpu = 0;
+    t->recent_cpu = int_to_fp(0);
+    //t->recent_cpu = FP_CONST(0);
 
     old_level = intr_disable();
     list_insert_ordered(&all_list, &t->allelem, (list_less_func * ) & priority_cmp, NULL);//change by rym
@@ -673,3 +687,75 @@ blocked_thread_check (struct thread *t, void *aux UNUSED)
         }
     }
 }
+
+
+// ////////copy
+// /* Increase recent_cpu by 1. */
+// void
+// thread_mlfqs_increase_recent_cpu_by_one (void)
+// {
+//   ASSERT (thread_mlfqs);
+//   ASSERT (intr_context ());
+
+//   struct thread *current_thread = thread_current ();
+//   if (current_thread == idle_thread)
+//     return;
+//   current_thread->recent_cpu = FP_ADD_MIX (current_thread->recent_cpu, 1);
+// }
+
+
+// /* Every per second to refresh load_avg and recent_cpu of all threads. */
+// void
+// thread_mlfqs_update_load_avg_and_recent_cpu (void)
+// {
+//   ASSERT (thread_mlfqs);
+//   ASSERT (intr_context ());
+
+//   size_t ready_threads = list_size (&ready_list);
+//   if (thread_current () != idle_thread)
+//     ready_threads++;
+//   load_avg = FP_ADD (FP_DIV_MIX (FP_MULT_MIX (load_avg, 59), 60), FP_DIV_MIX (FP_CONST (ready_threads), 60));
+
+//   struct thread *t;
+//   struct list_elem *e = list_begin (&all_list);
+//   for (; e != list_end (&all_list); e = list_next (e))
+//   {
+//     t = list_entry(e, struct thread, allelem);
+//     //if (t != idle_thread)
+//     //{
+//       t->recent_cpu = FP_ADD_MIX (FP_MULT (FP_DIV (FP_MULT_MIX (load_avg, 2), FP_ADD_MIX (FP_MULT_MIX (load_avg, 2), 1)), t->recent_cpu), t->nice);
+//       //thread_mlfqs_update_priority (t);
+//     //}
+//   }
+// }
+
+// /* Update priority. */
+// void
+// thread_mlfqs_update_priority (struct thread *t)
+// {
+//   //if (t == idle_thread)
+//   //  return;
+
+//   ASSERT (thread_mlfqs);
+//   //ASSERT (t != idle_thread);
+
+//   t->priority = FP_INT_PART (FP_SUB_MIX (FP_SUB (FP_CONST (PRI_MAX), FP_DIV_MIX (t->recent_cpu, 4)), 2 * t->nice));
+//   t->priority = t->priority < PRI_MIN ? PRI_MIN : t->priority;
+//   t->priority = t->priority > PRI_MAX ? PRI_MAX : t->priority;
+// }
+
+// void update_pi_all(void)
+// {
+//     ASSERT (thread_mlfqs);
+//     struct thread *t;
+//     struct list_elem *e = list_begin (&all_list);
+//     for (; e != list_end (&all_list); e = list_next (e))
+//   {
+//     t = list_entry(e, struct thread, allelem);
+//     //if (t != idle_thread)
+//     //{
+//       //t->recent_cpu = FP_ADD_MIX (FP_MULT (FP_DIV (FP_MULT_MIX (load_avg, 2), FP_ADD_MIX (FP_MULT_MIX (load_avg, 2), 1)), t->recent_cpu), t->nice);
+//       thread_mlfqs_update_priority (t);
+//     //}
+//   }
+// }

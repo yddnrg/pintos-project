@@ -1,5 +1,4 @@
 #define F (1 << 14)
-
 int int_to_fp(int n);
 int fp_to_int_round(int x);
 int fp_to_int(int x);

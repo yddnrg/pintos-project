@@ -25,9 +25,6 @@ void timer_udelay (int64_t microseconds);
 void timer_ndelay (int64_t nanoseconds);
 
 void timer_print_stats (void);
-<<<<<<< HEAD
-=======
-void time_interrupt(struct intr_frame *args UNUSED);
->>>>>>> 74a2b33aae2a0a0a1f4e370f8183fc1bf446f81f
+void time_interrupt(struct intr_frame *args );
 
 #endif /* devices/timer.h */
